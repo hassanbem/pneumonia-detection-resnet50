@@ -1,68 +1,97 @@
-# Pneumonia Detection from Chest X-rays
+﻿# Pneumonia Detection from Chest X-rays
 
-A PyTorch-based pipeline for detecting pneumonia from chest X-ray images. The project contains a Colab-optimized Jupyter notebook that downloads a public chest X-ray dataset from Kaggle, performs transfer learning (ResNet-50), trains and evaluates a classifier, and produces Grad-CAM visualizations.
+A polished deep-learning project for classifying chest X-ray images as **NORMAL** or **PNEUMONIA** using transfer learning with **ResNet-50**. The notebook is optimized for **Google Colab + T4 GPU**, includes class balancing, evaluation metrics, Grad-CAM explainability, and a single-image prediction demo.
 
-**Project structure**
-- `notebook/main.ipynb`: Primary notebook with all steps (download, preprocessing, training, evaluation, Grad-CAM, single-image prediction).
-- `requirements.txt`: Recommended Python packages for running the project.
-- `models/best_model.pth`: Example trained model (if provided).
-- `outputs/`: Placeholder for saved plots and outputs.
+![Sample X-rays](outputs/sample_images.png)
 
-**Quick notes**
-- The notebook was developed and tested on Google Colab (T4 GPU). CPU runs are possible but slower.
-- PyTorch has CUDA-specific wheels. For GPU usage, install PyTorch following the official instructions at https://pytorch.org/get-started/locally/.
+## Highlights
 
-**Setup (recommended)**
-1. Create and activate a virtual environment:
-```
+- **Transfer learning** with ImageNet-pretrained `ResNet-50`
+- **Class imbalance handling** with a weighted sampler
+- **Mixed precision training** for faster GPU execution
+- **Evaluation** with accuracy, classification report, confusion matrix, and ROC-AUC
+- **Explainability** using Grad-CAM heatmaps
+- **Single-image inference** for quick predictions on new X-rays
+
+## Repository Structure
+
+- `notebook/main.ipynb` — main workflow: setup, dataset download, training, evaluation, and explainability
+- `requirements.txt` — core Python dependencies
+- `models/best_model.pth` — saved best model checkpoint
+- `outputs/` — generated plots and visual results
+- `.gitignore` — keeps the repo clean by excluding local environments and large data folders
+
+## Dataset
+
+This project uses the public Kaggle dataset:
+
+`paultimothymooney/chest-xray-pneumonia`
+
+The notebook downloads and unpacks it automatically in Colab. If you run locally, you can point `DATA_DIR` to your downloaded dataset path.
+
+## Results Preview
+
+![Training Curves](outputs/training_curves.png)
+
+![Evaluation Plots](outputs/evaluation_plots.png)
+
+![Grad-CAM](outputs/gradcam.png)
+
+## Quick Start
+
+### 1) Create a virtual environment
+
+```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1   # PowerShell on Windows
+.\\.venv\\Scripts\\Activate.ps1
 ```
-2. Install packages (this may install a CPU-only `torch`):
-```
-pip install -r requirements.txt
-```
-3. If you need a GPU-enabled PyTorch, install the correct wheel first (example for CUDA 11.8):
-```
-pip install --pre torch torchvision --index-url https://download.pytorch.org/whl/cu118
+
+### 2) Install dependencies
+
+```powershell
 pip install -r requirements.txt
 ```
 
-**Running the notebook**
-- Open `notebook/main.ipynb` in JupyterLab or Google Colab.
-- If using Colab: change runtime to GPU (T4 recommended), run cells top-to-bottom. The notebook will attempt to download the dataset via the Kaggle API.
-- If running locally, provide a valid `kaggle.json` (or set `KAGGLE_USERNAME` and `KAGGLE_KEY` environment variables) as described in the notebook.
+> If you want GPU-accelerated PyTorch, install the correct CUDA wheel from the [official PyTorch site](https://pytorch.org/get-started/locally/) before installing the rest of the requirements.
 
-**Dataset**
-- The notebook downloads the dataset `paultimothymooney/chest-xray-pneumonia` from Kaggle and extracts it under `/content/data` (Colab). Locally you can set `DATA_DIR` in the notebook to point to your dataset location.
+### 3) Open the notebook
 
-**Model & outputs**
-- The notebook saves the best model to `/content/best_model.pth` during training. If you run locally, update the save/load paths or copy the saved file into `models/best_model.pth`.
-- Training curves, Grad-CAM, and evaluation plots are saved by the notebook (see `notebook` cells that call `plt.savefig(...)`).
+Open `notebook/main.ipynb` in **JupyterLab**, **VS Code**, or **Google Colab**.
 
-**Single-image prediction**
-- The notebook provides a `predict_single(img_path, model, threshold=0.5)` function to classify individual images and display results.
+### 4) Configure Kaggle access
 
-**Common commands**
-- Install pinned environment (after creating venv):
+You can either:
+- upload `kaggle.json`, or
+- set `KAGGLE_USERNAME` and `KAGGLE_KEY` environment variables
+
+The notebook shows both options.
+
+## How It Works
+
+1. Downloads the chest X-ray dataset from Kaggle
+2. Applies image preprocessing and augmentation
+3. Trains a `ResNet-50` classifier in two phases
+4. Evaluates the best checkpoint on the test split
+5. Generates confusion matrix, ROC curve, and Grad-CAM explanations
+6. Predicts a single image with confidence scores
+
+## Example Usage
+
+Use the helper in the notebook:
+
+```python
+result = predict_single("path/to/chest_xray_image.jpeg")
+print(result)
 ```
-pip install -r requirements.txt
-```
-- Freeze exact versions from your environment:
-```
-pip freeze > requirements-full.txt
-```
 
-**Commit example**
-```
-git add requirements.txt README.md
-git commit -m "Add requirements and README"
-git push
-```
+It returns the predicted class, confidence, and class probabilities.
 
-**Troubleshooting**
-- If `torch` installs as CPU-only but you expect GPU: follow the PyTorch install page and explicitly install the CUDA wheel matching your GPU/CUDA.
-- If Kaggle download fails: verify your Kaggle credentials (`kaggle.json` or `KAGGLE_USERNAME`/`KAGGLE_KEY`) and that the `kaggle` CLI is installed.
+## Expected Output Files
 
+The notebook saves plots such as:
 
-.
+- `outputs/sample_images.png`
+- `outputs/training_curves.png`
+- `outputs/evaluation_plots.png`
+- `outputs/gradcam.png`
+
