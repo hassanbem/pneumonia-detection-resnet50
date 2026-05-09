@@ -1,0 +1,23 @@
+# Requirements for "Pneumonia Detection from Chest X-rays"
+# Notes:
+# - Install PyTorch separately if you need a GPU-enabled build. See https://pytorch.org/get-started/locally/
+#   Example (Colab / common CUDA 11.8):
+#     pip install --pre torch torchvision --index-url https://download.pytorch.org/whl/cu118
+# - To pin exact versions from your environment run:
+#     pip freeze > requirements-full.txt
+
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.23
+matplotlib>=3.5
+seaborn>=0.12
+pillow>=9.0
+scikit-learn>=1.1
+opencv-python>=4.6
+kaggle>=1.5
+tqdm>=4.64
+
+# Optional / notebook helpers
+jupyterlab
+ipython
+
